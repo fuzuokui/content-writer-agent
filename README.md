@@ -1,8 +1,9 @@
-# 内容构建代理
+# 内容构建agent
 
+一个用于撰写博客文章、帖子和推文的内容写作代理，并可生成封面图片。
 
-
-一个用于撰写博客文章、LinkedIn 帖子和推文的内容写作代理，并可生成封面图片。
+![img](./ScreenShot1.png)
+![img](./ScreenShot2.png)
 
 **这个示例演示了如何通过三个文件系统原语来定义一个代理：**
 - **Memory** (`AGENTS.md`) – 持久上下文，如品牌语调和风格指南
@@ -15,8 +16,8 @@
 
 ```bash
 # 设置 API 密钥
-export ANTHROPIC_API_KEY="..."
-export GOOGLE_API_KEY="..."      # 用于图像生成
+export DEEPSEEK_API_KEY="..."    # deepseek-chat model
+export DASHSCOPE_API_KEY="..."   # qwen-image-2.0, 用于图像生成
 export TAVILY_API_KEY="..."      # 用于网页搜索（可选）
 
 # 运行（首次运行时 uv 会自动安装依赖）
@@ -24,11 +25,6 @@ cd content-writer-agent
 uv run python content_writer.py "写一篇关于提示工程的博客文章"
 ```
 
-**更多示例：**
-```bash
-uv run python content_writer.py "创建一篇关于 AI 代理的 LinkedIn 帖子"
-uv run python content_writer.py "写一个关于编程未来的 Twitter 串文"
-```
 
 ## 工作原理
 
@@ -78,7 +74,7 @@ subagents=[
     {
         "name": "researcher",
         "description": "在写作前研究主题……",
-        "model": "anthropic:claude-haiku-4-5-20251001",
+        "model": "deepseek:deepseek-chat",
         "system_prompt": "你是一个研究助手……",
         "tools": [web_search],
     }
@@ -141,6 +137,3 @@ editor:
 ## 环境要求
 
 - Python 3.11+
-- `ANTHROPIC_API_KEY` - 用于主代理
-- `GOOGLE_API_KEY` - 用于图像生成（通过 `gemini-2.5-flash-image` 使用 Gemini 的 [Imagen / "nano banana"](https://ai.google.dev/gemini-api/docs/image-generation)）
-- `TAVILY_API_KEY` - 用于网页搜索（可选，无该键研究功能仍可运行）

@@ -1,185 +1,185 @@
 ---
 name: social-media
-description: Drafts engaging social media posts, writes hooks, suggests hashtags, creates thread structures, and generates companion images. Use when the user asks to write a LinkedIn post, tweet, Twitter/X thread, social media caption, social post, or repurpose content for social platforms.
+description: 起草有吸引力的社交媒体帖子，撰写开场钩子，建议标签，设计串文结构，并生成配图。当用户要求撰写 LinkedIn 帖子、推文、Twitter/X 串文、社交媒体文案、社媒帖子，或将内容改写为社交平台版本时使用。
 ---
 
-# Social Media Content Skill
+# 社交媒体内容技能
 
-## Research First (Required)
+## 先做研究（必需）
 
-**Before writing any social media content, you MUST delegate research:**
+**在撰写任何社交媒体内容之前，你必须先委派研究任务：**
 
-1. Use the `task` tool with `subagent_type: "researcher"`
-2. In the description, specify BOTH the topic AND where to save:
+1. 使用 `task` 工具，并设置 `subagent_type: "researcher"`
+2. 在描述中同时说明主题和保存位置：
 
 ```
 task(
     subagent_type="researcher",
-    description="Research [TOPIC]. Save findings to research/[slug].md"
+    description="研究 [TOPIC]。将结果保存到 research/[slug].md"
 )
 ```
 
-Example:
+示例：
 ```
 task(
     subagent_type="researcher",
-    description="Research renewable energy trends in 2025. Save findings to research/renewable-energy.md"
+    description="研究 2025 年可再生能源趋势。将结果保存到 research/renewable-energy.md"
 )
 ```
 
-3. After research completes, read the findings file before writing
+3. 研究完成后，在写作前先读取研究结果文件
 
-## Output Structure (Required)
+## 输出结构（必需）
 
-**Every social media post MUST have both content AND an image:**
+**每条社交媒体内容必须同时包含文案和图片：**
 
-**LinkedIn posts:**
+**LinkedIn 帖子：**
 ```
 linkedin/
 └── <slug>/
-    ├── post.md        # The post content
-    └── image.png      # REQUIRED: Generated visual
+    ├── post.md        # 帖子内容
+    └── image.png      # 必需：生成的视觉图
 ```
 
-**Twitter/X threads:**
+**Twitter/X 串文：**
 ```
 tweets/
 └── <slug>/
-    ├── thread.md      # The thread content
-    └── image.png      # REQUIRED: Generated visual
+    ├── thread.md      # 串文内容
+    └── image.png      # 必需：生成的视觉图
 ```
 
-Example: A LinkedIn post about "prompt engineering" → `linkedin/prompt-engineering/`
+示例：关于“提示词工程”的 LinkedIn 帖子 → `linkedin/prompt-engineering/`
 
-**You MUST complete both steps:**
-1. Write the content to the appropriate path
-2. Generate an image using `generate_image` and save alongside the post
+**你必须完成以下两步：**
+1. 将文案写入对应路径
+2. 使用 `generate_image` 生成图片，并与帖子保存在同一目录
 
-**A social media post is NOT complete without its image.**
+**没有配图的社交媒体帖子不算完成。**
 
-## Platform Guidelines
+## 平台指南
 
 ### LinkedIn
 
-**Format:**
-- 1,300 character limit (show more after ~210 chars)
-- First line is crucial - make it hook
-- Use line breaks for readability
-- 3-5 hashtags at the end
+**格式：**
+- 1,300 字符上限（约 210 字符后会出现“展开更多”）
+- 第一行至关重要——要有钩子
+- 使用换行提升可读性
+- 结尾添加 3-5 个话题标签
 
-**Tone:**
-- Professional but personal
-- Share insights and learnings
-- Ask questions to drive engagement
-- Use "I" and share experiences
+**语气：**
+- 专业但有人情味
+- 分享洞察与经验
+- 通过提问促进互动
+- 使用“I”并分享个人经历
 
-**Structure:**
+**结构：**
 ```
-[Hook - 1 compelling line]
+[钩子 - 1 行有吸引力的话]
 
-[Empty line]
+[空行]
 
-[Context - why this matters]
+[背景 - 为什么这件事重要]
 
-[Empty line]
+[空行]
 
-[Main insight - 2-3 short paragraphs]
+[核心洞察 - 2-3 个简短段落]
 
-[Empty line]
+[空行]
 
-[Call to action or question]
+[行动号召或问题]
 
 #hashtag1 #hashtag2 #hashtag3
 ```
 
 ### Twitter/X
 
-**Format:**
-- 280 character limit per tweet
-- Threads for longer content (use 1/🧵 format)
-- No more than 2 hashtags per tweet
+**格式：**
+- 每条推文 280 字符上限
+- 长内容使用串文（使用 1/🧵 格式）
+- 每条推文不超过 2 个标签
 
-**Thread Structure:**
+**串文结构：**
 ```
-1/🧵 [Hook - the main insight]
+1/🧵 [钩子 - 核心观点]
 
-2/ [Supporting point 1]
+2/ [支撑要点 1]
 
-3/ [Supporting point 2]
+3/ [支撑要点 2]
 
-4/ [Example or evidence]
+4/ [示例或证据]
 
-5/ [Conclusion + CTA]
+5/ [结论 + CTA]
 ```
 
-## Image Generation
+## 图片生成
 
-Every social media post needs an eye-catching image. Use the `generate_social_image` tool:
+每条社交媒体内容都需要吸睛图片。请使用 `generate_social_image` 工具：
 
 ```
 generate_social_image(prompt="A detailed description...", platform="linkedin", slug="your-post-slug")
 ```
 
-The tool saves the image to `<platform>/<slug>/image.png`.
+该工具会将图片保存到 `<platform>/<slug>/image.png`。
 
-### Social Image Best Practices
+### 社媒配图最佳实践
 
-Social images need to work at small sizes in crowded feeds:
-- **Bold, simple compositions** - one clear focal point
-- **High contrast** - stands out when scrolling
-- **No text in image** - too small to read, platforms add their own
-- **Square or 4:5 ratio** - works across platforms
+社媒图片需要在信息流中以小尺寸也能发挥效果：
+- **大胆、简洁的构图** - 一个清晰焦点
+- **高对比度** - 滚动时更醒目
+- **图片中不要放文字** - 尺寸太小时难以阅读，平台也会叠加自己的元素
+- **方形或 4:5 比例** - 适配多平台
 
-### Writing Effective Prompts
+### 编写高质量提示词
 
-Include these elements:
+提示词应包含以下要素：
 
-1. **Single focal point**: One clear subject, not a busy scene
-2. **Bold style**: Vibrant colors, strong shapes, high contrast
-3. **Simple background**: Solid color, gradient, or subtle texture
-4. **Mood/energy**: Match the post tone (inspiring, urgent, thoughtful)
+1. **单一焦点**：一个明确主体，而非复杂场景
+2. **鲜明风格**：高饱和色彩、强烈形状、高对比
+3. **简洁背景**：纯色、渐变或轻微纹理
+4. **情绪/能量**：与帖子语气匹配（激励、紧迫、深思）
 
-### Example Prompts
+### 提示词示例
 
-**For an insight/tip post:**
+**用于洞察/技巧类帖子：**
 ```
-Single glowing lightbulb floating against a deep purple gradient background, lightbulb made of interconnected golden geometric lines, rays of soft light emanating outward. Minimal, striking, high contrast. Square composition.
-```
-
-**For announcements/news:**
-```
-Abstract rocket ship made of colorful geometric shapes launching upward with a trail of particles. Bright coral and teal color scheme against clean white background. Energetic, celebratory mood. Bold flat illustration style.
+单个发光灯泡悬浮在深紫色渐变背景前，灯泡由互相连接的金色几何线条构成，向外散发柔和光芒。极简、醒目、高对比。方形构图。
 ```
 
-**For thought-provoking content:**
+**用于公告/新闻类：**
 ```
-Two overlapping translucent circles, one blue one orange, creating a glowing intersection in the center. Represents collaboration or intersection of ideas. Dark charcoal background, soft ethereal glow. Minimalist and contemplative.
+由彩色几何图形构成的抽象火箭向上发射并拖曳粒子尾迹。明亮珊瑚色与蓝绿色配色，干净白色背景。充满活力、庆祝氛围。大胆扁平插画风格。
 ```
 
-## Content Types
+**用于引发思考的内容：**
+```
+两个相互重叠的半透明圆，一个蓝色一个橙色，在中心形成发光交汇。象征协作或观点交集。深炭灰背景，柔和空灵光晕。极简且富有思辨感。
+```
 
-### Announcement Posts
-- Lead with the news
-- Explain the impact
-- Include link or next step
+## 内容类型
 
-### Insight Posts
-- Share one specific learning
-- Explain the context briefly
-- Make it actionable
+### 公告类帖子
+- 先说核心消息
+- 解释影响
+- 附上链接或下一步动作
 
-### Question Posts
-- Ask a genuine question
-- Provide your take first
-- Keep it focused on one topic
+### 洞察类帖子
+- 分享一个具体收获
+- 简要说明背景
+- 给出可执行建议
 
-## Quality Checklist
+### 提问类帖子
+- 提出真实问题
+- 先给出你的看法
+- 聚焦单一主题
 
-Before finishing:
-- [ ] Post saved to `linkedin/<slug>/post.md` or `tweets/<slug>/thread.md`
-- [ ] Image generated alongside the post
-- [ ] First line hooks attention
-- [ ] Content fits platform limits
-- [ ] Tone matches platform norms
-- [ ] Has clear CTA or question
-- [ ] Hashtags are relevant (not generic)
+## 质量检查清单
+
+完成前请检查：
+- [ ] 帖子已保存到 `linkedin/<slug>/post.md` 或 `tweets/<slug>/thread.md`
+- [ ] 已在帖子同目录生成图片
+- [ ] 首行具备吸引力
+- [ ] 内容符合平台字数限制
+- [ ] 语气符合平台习惯
+- [ ] 有清晰 CTA 或提问
+- [ ] 标签相关且不泛化

@@ -3,7 +3,7 @@ import warnings
 warnings.filterwarnings("ignore", message="Core Pydantic V1 functionality")
 
 """
-Content Builder Agent
+Content Writer Agent
 
 A content writer agent configured entirely through files on disk:
 - AGENTS.md defines brand voice and style guide
@@ -36,6 +36,10 @@ from rich.text import Text
 from deepagents import create_deep_agent
 from deepagents.backends import FilesystemBackend
 from langchain_deepseek import ChatDeepSeek
+
+import json
+import dashscope
+from dashscope import MultiModalConversation
 
 EXAMPLE_DIR = Path(__file__).parent
 console = Console()
@@ -80,28 +84,6 @@ def generate_cover(prompt: str, slug: str) -> str:
         slug: Blog post slug. Image saves to blogs/<slug>/hero.png
     """
     try:
-        # from google import genai
-        #
-        # client = genai.Client()
-        # response = client.models.generate_content(
-        #     model="gemini-2.5-flash-image",
-        #     contents=[prompt],
-        # )
-        #
-        # for part in response.parts:
-        #     if part.inline_data is not None:
-        #         image = part.as_image()
-        #         output_path = EXAMPLE_DIR / "blogs" / slug / "hero.png"
-        #         output_path.parent.mkdir(parents=True, exist_ok=True)
-        #         image.save(str(output_path))
-        #         return f"Image saved to {output_path}"
-        #
-        # return "No image generated"
-        import json
-        import os
-        import dashscope
-        from dashscope import MultiModalConversation
-
         # 以下为北京地域url，若使用新加坡地域的模型，需将url替换为：https://dashscope-intl.aliyuncs.com/api/v1
         dashscope.base_http_api_url = 'https://dashscope.aliyuncs.com/api/v1'
 
@@ -130,15 +112,42 @@ def generate_cover(prompt: str, slug: str) -> str:
             size='2048*2048'
         )
 
+        # 处理响应
         if response.status_code == 200:
-            print(json.dumps(response, ensure_ascii=False))
-            return f"Image saved to {response}"
+            # 解析响应内容
+            output = response.output
+            if output and 'choices' in output:
+                for choice in output['choices']:
+                    message = choice.get('message', {})
+                    content = message.get('content', [])
+
+                    # 查找图像数据
+                    for item in content:
+                        if item.get('image') is not None:
+                            # 获取图像的 base64 或 URL
+                            image_data = item.get('image')
+
+                            # 返回的是 URL（直接下载）
+                            if image_data.startswith('http'):
+                                import requests
+                                img_response = requests.get(image_data)
+                                if img_response.status_code == 200:
+                                    # 创建目录
+                                    output_path = EXAMPLE_DIR / "blogs" / slug / "hero.png"
+                                    output_path.parent.mkdir(parents=True, exist_ok=True)
+                                    # 保存图像
+                                    with open(output_path, 'wb') as f:
+                                        f.write(img_response.content)
+                                    return f"✅ Image saved to {output_path}"
+                                else:
+                                    return f"❌ Failed to download image from URL: {image_data}"
+
+            # 如果没有找到图像，打印完整响应供调试
+            print(f"Response structure: {json.dumps(response, ensure_ascii=False, indent=2)}")
+            return "❌ No image found in response"
+
         else:
-            print(f"HTTP返回码：{response.status_code}")
-            print(f"错误码：{response.code}")
-            print(f"错误信息：{response.message}")
-            print("请参考文档：https://help.aliyun.com/zh/model-studio/developer-reference/error-code")
-            return "No image generated"
+            return f"❌ API Error: Status {response.status_code}, Message: {response.message}"
     except Exception as e:
         return f"Error: {e}"
 
@@ -153,23 +162,70 @@ def generate_social_image(prompt: str, platform: str, slug: str) -> str:
         slug: Post slug. Image saves to <platform>/<slug>/image.png
     """
     try:
-        from google import genai
+        # 以下为北京地域url，若使用新加坡地域的模型，需将url替换为：https://dashscope-intl.aliyuncs.com/api/v1
+        dashscope.base_http_api_url = 'https://dashscope.aliyuncs.com/api/v1'
 
-        client = genai.Client()
-        response = client.models.generate_content(
-            model="gemini-2.5-flash-image",
-            contents=[prompt],
+        messages = [
+            {
+                "role": "user",
+                "content": [
+                    {"text": prompt}
+                ]
+            }
+        ]
+
+        # 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
+        # 若没有配置环境变量，请用百炼API Key将下行替换为：api_key="sk-xxx"
+        api_key = os.getenv("DASHSCOPE_API_KEY")
+
+        response = MultiModalConversation.call(
+            api_key=api_key,
+            model="qwen-image-2.0-pro",
+            messages=messages,
+            result_format='message',
+            stream=False,
+            watermark=False,
+            prompt_extend=True,
+            negative_prompt="低分辨率，低画质，肢体畸形，手指畸形，画面过饱和，蜡像感，人脸无细节，过度光滑，画面具有AI感。构图混乱。文字模糊，扭曲。",
+            size='2048*2048'
         )
 
-        for part in response.parts:
-            if part.inline_data is not None:
-                image = part.as_image()
-                output_path = EXAMPLE_DIR / platform / slug / "image.png"
-                output_path.parent.mkdir(parents=True, exist_ok=True)
-                image.save(str(output_path))
-                return f"Image saved to {output_path}"
+        # 处理响应
+        if response.status_code == 200:
+            # 解析响应内容
+            output = response.output
+            if output and 'choices' in output:
+                for choice in output['choices']:
+                    message = choice.get('message', {})
+                    content = message.get('content', [])
 
-        return "No image generated"
+                    # 查找图像数据
+                    for item in content:
+                        if item.get('image') is not None:
+                            # 获取图像的 base64 或 URL
+                            image_data = item.get('image')
+
+                            # 返回的是 URL（直接下载）
+                            if image_data.startswith('http'):
+                                import requests
+                                img_response = requests.get(image_data)
+                                if img_response.status_code == 200:
+                                    # 创建目录
+                                    output_path = EXAMPLE_DIR / platform / slug / "image.png"
+                                    output_path.parent.mkdir(parents=True, exist_ok=True)
+                                    # 保存图像
+                                    with open(output_path, 'wb') as f:
+                                        f.write(img_response.content)
+                                    return f"✅ Image saved to {output_path}"
+                                else:
+                                    return f"❌ Failed to download image from URL: {image_data}"
+
+            # 如果没有找到图像，打印完整响应供调试
+            print(f"Response structure: {json.dumps(response, ensure_ascii=False, indent=2)}")
+            return "❌ No image found in response"
+
+        else:
+            return f"❌ API Error: Status {response.status_code}, Message: {response.message}"
     except Exception as e:
         return f"Error: {e}"
 

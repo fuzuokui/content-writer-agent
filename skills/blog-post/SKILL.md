@@ -1,134 +1,134 @@
 ---
 name: blog-post
-description: Writes and structures long-form blog posts, creates tutorial outlines, and optimizes content for SEO with cover image generation. Use when the user asks to write a blog post, article, how-to guide, tutorial, technical writeup, thought leadership piece, or long-form content.
+description: 撰写并组织长篇博客文章，创建教程大纲，并结合封面图生成来优化 SEO。当用户要求撰写博客、文章、操作指南、教程、技术写作、观点领导力内容或其他长篇内容时使用。
 ---
 
-# Blog Post Writing Skill
+# 博客写作技能
 
-## Research First (Required)
+## 先做研究（必需）
 
-**Before writing any blog post, you MUST delegate research:**
+**在撰写任何博客之前，你必须先委派研究任务：**
 
-1. Use the `task` tool with `subagent_type: "researcher"`
-2. In the description, specify BOTH the topic AND where to save:
+1. 使用 `task` 工具，并设置 `subagent_type: "researcher"`
+2. 在描述中同时说明主题和保存位置：
 
 ```
 task(
     subagent_type="researcher",
-    description="Research [TOPIC]. Save findings to research/[slug].md"
+    description="研究 [TOPIC]。将结果保存到 research/[slug].md"
 )
 ```
 
-Example:
+示例：
 ```
 task(
     subagent_type="researcher",
-    description="Research the current state of AI agents in 2025. Save findings to research/ai-agents-2025.md"
+    description="研究 2025 年 AI 代理的发展现状。将结果保存到 research/ai-agents-2025.md"
 )
 ```
 
-3. After research completes, read the findings file before writing
+3. 研究完成后，在写作前先读取研究结果文件
 
-## Output Structure (Required)
+## 输出结构（必需）
 
-**Every blog post MUST have both a post AND a cover image:**
+**每篇博客都必须同时包含正文和封面图：**
 
 ```
 blogs/
 └── <slug>/
-    ├── post.md        # The blog post content
-    └── hero.png       # REQUIRED: Generated cover image
+    ├── post.md        # 博客正文内容
+    └── hero.png       # 必需：生成的封面图
 ```
 
-Example: A post about "AI Agents in 2025" → `blogs/ai-agents-2025/`
+示例：一篇关于“2025 年 AI 代理”的文章 → `blogs/ai-agents-2025/`
 
-**You MUST complete both steps:**
-1. Write the post to `blogs/<slug>/post.md`
-2. Generate a cover image using `generate_image` and save to `blogs/<slug>/hero.png`
+**你必须完成以下两步：**
+1. 将正文写入 `blogs/<slug>/post.md`
+2. 使用 `generate_image` 生成封面图并保存到 `blogs/<slug>/hero.png`
 
-**A blog post is NOT complete without its cover image.**
+**没有封面图的博客不算完成。**
 
-## Blog Post Structure
+## 博客结构
 
-Every blog post should follow this structure:
+每篇博客都应遵循以下结构：
 
-### 1. Hook (Opening)
-- Start with a compelling question, statistic, or statement
-- Make the reader want to continue
-- Keep it to 2-3 sentences
+### 1. 钩子（开场）
+- 用有吸引力的问题、数据或陈述开头
+- 让读者愿意继续读下去
+- 控制在 2-3 句话
 
-### 2. Context (The Problem)
-- Explain why this topic matters
-- Describe the problem or opportunity
-- Connect to the reader's experience
+### 2. 背景（问题）
+- 解释该主题为何重要
+- 描述问题或机会
+- 关联读者的实际体验
 
-### 3. Main Content (The Solution)
-- Break into 3-5 main sections with H2 headers
-- Each section covers one key point
-- Include code examples, diagrams, or screenshots where helpful
-- Use bullet points for lists
+### 3. 主体内容（解决方案）
+- 使用 H2 标题拆分为 3-5 个主要章节
+- 每个章节聚焦一个关键点
+- 在有帮助时加入代码示例、图表或截图
+- 列表内容使用项目符号
 
 ### 4. Practical Application
-- Show how to apply the concepts
-- Include step-by-step instructions if applicable
-- Provide code snippets or templates
+- 展示如何应用这些概念
+- 如适用，提供分步说明
+- 提供代码片段或模板
 
 ### 5. Conclusion & CTA
-- Summarize key takeaways (3 bullets max)
-- End with a clear call-to-action
-- Link to related resources
+- 总结关键收获（最多 3 个要点）
+- 用清晰的行动号召收尾
+- 链接相关资源
 
-## Cover Image Generation
+## 封面图生成
 
-After writing the post, generate a cover image using the `generate_cover` tool:
+写完正文后，使用 `generate_cover` 工具生成封面图：
 
 ```
 generate_cover(prompt="A detailed description of the image...", slug="your-blog-slug")
 ```
 
-The tool saves the image to `blogs/<slug>/hero.png`.
+该工具会将图片保存到 `blogs/<slug>/hero.png`。
 
-### Writing Effective Image Prompts
+### 编写高质量图片提示词
 
-Structure your prompt with these elements:
+请用以下要素组织提示词：
 
-1. **Subject**: What is the main focus? Be specific and concrete.
-2. **Style**: Art direction (minimalist, isometric, flat design, 3D render, watercolor, etc.)
-3. **Composition**: How elements are arranged (centered, rule of thirds, symmetrical)
-4. **Color palette**: Specific colors or mood (warm earth tones, cool blues and purples, high contrast)
-5. **Lighting/Atmosphere**: Soft diffused light, dramatic shadows, golden hour, neon glow
-6. **Technical details**: Aspect ratio considerations, negative space for text overlay
+1. **主体**：主要焦点是什么？尽量具体明确。
+2. **风格**：美术方向（极简、等距、扁平、3D 渲染、水彩等）
+3. **构图**：元素如何排布（居中、三分法、对称）
+4. **配色**：具体颜色或情绪（暖大地色、冷蓝紫、高对比）
+5. **光照/氛围**：柔和漫射光、戏剧化阴影、黄金时刻、霓虹光
+6. **技术细节**：长宽比考虑、为文字叠加预留留白
 
-### Example Prompts
+### 提示词示例
 
-**For a technical blog post:**
+**用于技术博客：**
 ```
-Isometric 3D illustration of interconnected glowing cubes representing AI agents, each cube has subtle circuit patterns. Cubes connected by luminous data streams. Deep navy background (#0a192f) with electric blue (#64ffda) and soft purple (#c792ea) accents. Clean minimal style, lots of negative space at top for title. Professional tech aesthetic.
-```
-
-**For a tutorial/how-to:**
-```
-Clean flat illustration of hands typing on a keyboard with abstract code symbols floating upward, transforming into lightbulbs and gears. Warm gradient background from soft coral to light peach. Friendly, approachable style. Centered composition with space for text overlay.
+表现 AI 代理的等距 3D 插画：互相连接并发光的立方体，每个立方体带有细微电路纹理。立方体之间由发光数据流连接。深海军蓝背景（#0a192f），点缀电光蓝（#64ffda）与柔和紫色（#c792ea）。干净极简风格，顶部预留大量留白用于标题。专业科技审美。
 ```
 
-**For thought leadership:**
+**用于教程/操作指南：**
 ```
-Abstract visualization of a human silhouette profile merging with geometric neural network patterns. Split composition - organic watercolor texture on left transitioning to clean vector lines on right. Muted sage green and warm terracotta color scheme. Contemplative, forward-thinking mood.
+干净的扁平插画：双手在键盘上输入，抽象代码符号向上漂浮并逐渐变成灯泡与齿轮。背景为柔和珊瑚色到浅桃色的暖色渐变。风格友好、易于亲近。居中构图，并预留文字叠加空间。
 ```
 
-## SEO Considerations
+**用于观点领导力内容：**
+```
+抽象可视化：人像侧脸轮廓与几何神经网络纹理融合。分割式构图——左侧为有机水彩质感，右侧过渡为干净矢量线条。低饱和鼠尾草绿与温暖赤陶色配色。营造沉思且前瞻的氛围。
+```
 
-- Include the main keyword in the title and first paragraph
-- Use the keyword naturally 3-5 times throughout
-- Keep the title under 60 characters
-- Write a meta description (150-160 characters)
+## SEO 注意事项
 
-## Quality Checklist
+- 在标题和首段包含主关键词
+- 全文自然出现关键词 3-5 次
+- 标题控制在 60 字符以内
+- 编写 meta description（150-160 字符）
 
-Before finishing:
-- [ ] Post saved to `blogs/<slug>/post.md`
-- [ ] Hero image generated at `blogs/<slug>/hero.png`
-- [ ] Hook grabs attention in first 2 sentences
-- [ ] Each section has a clear purpose
-- [ ] Conclusion summarizes key points
-- [ ] CTA tells reader what to do next
+## 质量检查清单
+
+完成前请检查：
+- [ ] 正文已保存到 `blogs/<slug>/post.md`
+- [ ] 已在 `blogs/<slug>/hero.png` 生成封面图
+- [ ] 前 2 句话有吸引力
+- [ ] 每个章节目的清晰
+- [ ] 结论总结关键要点
+- [ ] CTA 明确告诉读者下一步

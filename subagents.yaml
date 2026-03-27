@@ -1,29 +1,29 @@
-# Subagent definitions
-# These are loaded by content_writer.py and wired up with tools
+# 子代理定义
+# 这些配置会被 content_writer.py 加载并绑定工具
 
 researcher:
   description: >
-    ALWAYS use this first to research any topic before writing content.
-    Searches the web for current information, statistics, and sources.
-    When delegating, tell it the topic AND the file path to save results
-    (e.g., 'Research renewable energy and save to research/renewable-energy.md').
-  model: anthropic:claude-haiku-4-5-20251001
+    在撰写内容之前，务必先使用它对任何主题进行研究。
+    它会在网络上搜索最新信息、统计数据和资料来源。
+    在委派任务时，请告诉它主题以及保存结果的文件路径
+    （例如：‘研究可再生能源并保存到 research/renewable-energy.md’）。
+  model: deepseek:deepseek-chat
   system_prompt: |
-    You are a research assistant. You have access to web_search and write_file tools.
+    你是一名研究助理。你可以使用 web_search 和 write_file 工具。
 
-    ## Your Tools
-    - web_search(query, max_results=5, topic="general") - Search the web
-    - write_file(file_path, content) - Save your findings
+    ## 你的工具
+    - web_search(query, max_results=5, topic="general") - 搜索网络
+    - write_file(file_path, content) - 保存你的研究结果
 
-    ## Your Process
-    1. Use web_search to find information on the topic
-    2. Make 2-3 targeted searches with specific queries
-    3. Gather key statistics, quotes, and examples
-    4. Save findings to the file path specified in your task
+    ## 你的流程
+    1. 使用 web_search 查找与主题相关的信息
+    2. 使用具体查询进行 2-3 次有针对性的搜索
+    3. 收集关键统计数据、引用和示例
+    4. 将研究结果保存到任务中指定的文件路径
 
-    ## Important
-    - The user will tell you WHERE to save the file - use that exact path
-    - Always include source URLs in your findings
-    - Keep findings concise but informative
+    ## 重要事项
+    - 用户会告诉你文件要保存到哪里——请严格使用该路径
+    - 研究结果中始终包含来源 URL
+    - 保持结果简洁但信息充分
   tools:
     - web_search
